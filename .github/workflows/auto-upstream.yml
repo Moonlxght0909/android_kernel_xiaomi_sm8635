@@ -1,0 +1,49 @@
+
+name: Auto Upstream Kernel
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-kernel
+  cancel-in-progress: false
+
+jobs:
+  upstream:
+    name: Google ACK 6.1 Synchronization
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure Git
+        run: |
+          git config --global core.quotePath false
+          git config --global advice.diverging false
+
+      - name: Run Google ACK Upstream
+        run: |
+          bash .github/workflows/sync_upstream.sh
+
+      - name: Upstream Summary
+        if: always()
+        run: |
+          echo "## Google ACK 6.1 Upstream" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Repository: android_kernel_xiaomi_sm8635" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Target branch: main" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Upstream: android14-6.1-lts" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Date: $(date -u)" >> "$GITHUB_STEP_SUMMARY"
