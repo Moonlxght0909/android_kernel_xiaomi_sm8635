@@ -19,12 +19,11 @@ jobs:
     name: Google ACK 6.1 Synchronization
 
     runs-on: ubuntu-latest
-
     timeout-minutes: 120
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: main
           fetch-depth: 0
