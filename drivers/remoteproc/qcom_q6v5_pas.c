@@ -189,6 +189,7 @@ struct qcom_adsp {
 	bool crash_irq;
 };
 
+<<<<<<< HEAD
 
 static int setup_global_sync_mem(struct qcom_adsp *adsp);
 
@@ -255,11 +256,16 @@ custom_segment_dump:
 
 void adsp_segment_dump(struct rproc *rproc, struct rproc_dump_segment *segment,
 		     void *dest, size_t offset, size_t size)
+=======
+void adsp_segment_dump(struct rproc *rproc, struct rproc_dump_segment *segment,
+		       void *dest, size_t offset, size_t size)
+>>>>>>> aosp/android14-6.1-lts
 {
 	struct qcom_adsp *adsp = rproc->priv;
 	int total_offset;
 
 	total_offset = segment->da + segment->offset + offset - adsp->mem_phys;
+<<<<<<< HEAD
 	if (!(total_offset < 0 || total_offset + size > adsp->mem_size)) {
 		memcpy_fromio(dest, adsp->mem_region + total_offset, size);
 		return;
@@ -271,6 +277,17 @@ void adsp_segment_dump(struct rproc *rproc, struct rproc_dump_segment *segment,
 		"invalid copy request for segment %pad with offset %zu and size %zu)\n",
 		&segment->da, offset, size);
 	memset(dest, 0xff, size);
+=======
+	if (total_offset < 0 || total_offset + size > adsp->mem_size) {
+		dev_err(adsp->dev,
+			"invalid copy request for segment %pad with offset %zu and size %zu)\n",
+			&segment->da, offset, size);
+		memset(dest, 0xff, size);
+		return;
+	}
+
+	memcpy_fromio(dest, adsp->mem_region + total_offset, size);
+>>>>>>> aosp/android14-6.1-lts
 }
 
 static void adsp_minidump(struct rproc *rproc)
@@ -279,6 +296,7 @@ static void adsp_minidump(struct rproc *rproc)
 
 	trace_rproc_qcom_event(dev_name(adsp->dev), "adsp_minidump", "enter");
 
+<<<<<<< HEAD
 	if (rproc->dump_conf == RPROC_COREDUMP_DISABLED)
 		goto exit;
 
@@ -287,6 +305,9 @@ static void adsp_minidump(struct rproc *rproc)
 
 exit:
 	trace_rproc_qcom_event(dev_name(adsp->dev), "adsp_minidump", "exit");
+=======
+	qcom_minidump(rproc, adsp->minidump_id, adsp_segment_dump);
+>>>>>>> aosp/android14-6.1-lts
 }
 
 static int adsp_pds_enable(struct qcom_adsp *adsp, struct device **pds,
