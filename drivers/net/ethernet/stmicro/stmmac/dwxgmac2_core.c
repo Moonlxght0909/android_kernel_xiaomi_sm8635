@@ -508,7 +508,7 @@ static void dwxgmac2_set_filter(struct mac_device_info *hw,
 	dwxgmac2_set_mchash(ioaddr, mc_filter, mcbitslog2);
 
 	/* Handle multiple unicast addresses */
-	if (netdev_uc_count(dev) > hw->unicast_filter_entries) {
+	if (netdev_uc_count(dev) + 1 > hw->unicast_filter_entries) {
 		value |= XGMAC_FILTER_PR;
 	} else {
 		struct netdev_hw_addr *ha;
@@ -1221,7 +1221,12 @@ static int dwxgmac2_flex_pps_config(struct stmmac_priv *priv, void __iomem *ioad
 
 	if (!enable) {
 		val |= XGMAC_PPSCMDx(index, XGMAC_PPSCMD_STOP);
+<<<<<<< HEAD
 		writel(val, ioaddr + XGMAC_PPS_CONTROL(dwxgmac_addrs));
+=======
+		val |= XGMAC_PPSENx(index);
+		writel(val, ioaddr + XGMAC_PPS_CONTROL);
+>>>>>>> aosp/android14-6.1-lts
 		return 0;
 	}
 

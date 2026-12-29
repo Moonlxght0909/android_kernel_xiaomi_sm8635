@@ -31,22 +31,29 @@ void slim_msg_response(struct slim_controller *ctrl, u8 *reply, u8 tid, u8 len)
 
 	spin_lock_irqsave(&ctrl->txn_lock, flags);
 	txn = idr_find(&ctrl->tid_idr, tid);
-	spin_unlock_irqrestore(&ctrl->txn_lock, flags);
-
-	if (txn == NULL)
+	if (txn == NULL) {
+		spin_unlock_irqrestore(&ctrl->txn_lock, flags);
 		return;
+	}
 
 	msg = txn->msg;
 	if (msg == NULL || msg->rbuf == NULL) {
+		spin_unlock_irqrestore(&ctrl->txn_lock, flags);
 		dev_err(ctrl->dev, "Got response to invalid TID:%d, len:%d\n",
 				tid, len);
 		return;
 	}
 
+<<<<<<< HEAD
 	slim_free_txn_tid(ctrl, txn);
 	memcpy_fromio(msg->rbuf, reply, len);
+=======
+	idr_remove(&ctrl->tid_idr, txn->tid);
+	memcpy(msg->rbuf, reply, len);
+>>>>>>> aosp/android14-6.1-lts
 	if (txn->comp)
 		complete(txn->comp);
+	spin_unlock_irqrestore(&ctrl->txn_lock, flags);
 
 	/* Remove runtime-pm vote now that response was received for TID txn */
 	pm_runtime_mark_last_busy(ctrl->dev);
@@ -134,11 +141,16 @@ int slim_do_transfer(struct slim_controller *ctrl, struct slim_msg_txn *txn)
 
 	if (need_tid) {
 		ret = slim_alloc_txn_tid(ctrl, txn);
+<<<<<<< HEAD
 		if (ret) {
 			dev_err(ctrl->dev, "%s: slim_alloc_txn_tid ret %d\n",
 				__func__, ret);
 			return ret;
 		}
+=======
+		if (ret)
+			goto slim_xfer_err;
+>>>>>>> aosp/android14-6.1-lts
 
 		if (!txn->msg->comp) {
 			comp = txn->comp;
